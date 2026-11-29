@@ -352,7 +352,7 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
                 }
             }
         }
-        if (selecting) {
+        if (selecting) Box(Modifier.fillMaxSize()) {
             Column(
                 Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 12.dp, bottom = 24.dp).glass(shape = CircleShape).padding(vertical = 6.dp, horizontal = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)
