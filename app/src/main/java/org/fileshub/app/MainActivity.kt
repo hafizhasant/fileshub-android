@@ -324,7 +324,7 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
         TopRow("Recycle Bin", onBack) {
             if (list.isNotEmpty()) TextButton({ confirmEmpty = true }) { Text("Empty") }
         }
-        confirmEmpty && list.isNotEmpty() && AlertDialog(
+        if (confirmEmpty && list.isNotEmpty()) AlertDialog(
             onDismissRequest = { confirmEmpty = false },
             title = { Text("Empty recycle bin?") },
             text = { Text("This permanently deletes all ${list.size} item(s) in the bin. It can't be undone.") },
