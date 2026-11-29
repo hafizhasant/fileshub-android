@@ -344,6 +344,7 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(12.dp, 0.dp, 12.dp, 100.dp)) {
             items(list, key = { it.path }) { f ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (selecting) { Checkbox(f in sel, { toggle(f) }); Spacer(Modifier.width(8.dp)) }
                     Box(Modifier.weight(1f)) { FileRow(f, f in sel, { if (selecting) toggle(f) }, { hold(f) }, f.name.substringAfter('_')) }
                     if (!selecting) {
                         IconButton({ restore(ctx, f); bump() }) { Icon(Icons.Rounded.Restore, "Restore") }
@@ -354,7 +355,7 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
         }
         if (selecting) Box(Modifier.fillMaxSize()) {
             Column(
-                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 12.dp, bottom = 24.dp).glass(shape = CircleShape).padding(vertical = 6.dp, horizontal = 4.dp),
+                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 12.dp, bottom = 120.dp).glass(shape = CircleShape).padding(vertical = 6.dp, horizontal = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 IconButton({ restoreSel() }, enabled = sel.isNotEmpty()) { Icon(Icons.Rounded.Restore, "Restore selected") }
