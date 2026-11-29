@@ -320,6 +320,15 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val list = remember(rev) { BIN.listFiles()?.filter { it.name != ".nomedia" }?.sortedByDescending { it.lastModified() } ?: emptyList() }
     var confirmEmpty by remember { mutableStateOf(false) }
+    var sel by remember { mutableStateOf(setOf<File>()) }
+    var selMode by remember { mutableStateOf(false) }
+    val selecting = selMode || sel.isNotEmpty()
+    fun toggle(f: File) { sel = if (f in sel) sel - f else sel + f }
+    fun hold(f: File) { if (selecting) toggle(f) else { selMode = true; sel = setOf(f) } }
+    fun exitSel() { sel = emptySet(); selMode = false }
+    fun delSel() { sel.forEach { it.deleteRecursively() }; exitSel(); bump() }
+    fun restoreSel() { sel.forEach { restore(ctx, it) }; exitSel(); bump() }
+    BackHandler(enabled = selecting) { exitSel() }
     Column(Modifier.fillMaxSize()) {
         TopRow("Recycle Bin", onBack) {
             if (list.isNotEmpty()) TextButton({ confirmEmpty = true }) { Text("Empty") }
@@ -335,10 +344,22 @@ fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
         LazyColumn(contentPadding = PaddingValues(12.dp, 0.dp, 12.dp, 100.dp)) {
             items(list, key = { it.path }) { f ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { FileRow(f, false, {}, {}, f.name.substringAfter('_')) }
-                    IconButton({ restore(ctx, f); bump() }) { Icon(Icons.Rounded.Restore, "Restore") }
-                    IconButton({ f.deleteRecursively(); bump() }) { Icon(Icons.Rounded.DeleteForever, "Delete forever") }
+                    Box(Modifier.weight(1f)) { FileRow(f, f in sel, { if (selecting) toggle(f) }, { hold(f) }, f.name.substringAfter('_')) }
+                    if (!selecting) {
+                        IconButton({ restore(ctx, f); bump() }) { Icon(Icons.Rounded.Restore, "Restore") }
+                        IconButton({ f.deleteRecursively(); bump() }) { Icon(Icons.Rounded.DeleteForever, "Delete forever") }
+                    }
                 }
+            }
+        }
+        if (selecting) {
+            Column(
+                Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 12.dp, bottom = 24.dp).glass(shape = CircleShape).padding(vertical = 6.dp, horizontal = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                IconButton({ restoreSel() }, enabled = sel.isNotEmpty()) { Icon(Icons.Rounded.Restore, "Restore selected") }
+                IconButton({ delSel() }, enabled = sel.isNotEmpty()) { Icon(Icons.Rounded.DeleteForever, "Delete forever") }
+                IconButton({ exitSel() }, enabled = sel.isNotEmpty()) { Icon(Icons.Rounded.Close, "Deselect") }
             }
         }
     }
