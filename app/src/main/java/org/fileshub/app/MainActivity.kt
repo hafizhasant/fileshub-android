@@ -319,10 +319,18 @@ fun CatScreen(c: Cat, onBack: () -> Unit) {
 fun BinScreen(rev: Int, bump: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val list = remember(rev) { BIN.listFiles()?.filter { it.name != ".nomedia" }?.sortedByDescending { it.lastModified() } ?: emptyList() }
+    var confirmEmpty by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         TopRow("Recycle Bin", onBack) {
-            if (list.isNotEmpty()) TextButton({ list.forEach { it.deleteRecursively() }; bump() }) { Text("Empty") }
+            if (list.isNotEmpty()) TextButton({ confirmEmpty = true }) { Text("Empty") }
         }
+        confirmEmpty && list.isNotEmpty() && AlertDialog(
+            onDismissRequest = { confirmEmpty = false },
+            title = { Text("Empty recycle bin?") },
+            text = { Text("This permanently deletes all ${list.size} item(s) in the bin. It can't be undone.") },
+            confirmButton = { TextButton({ list.forEach { it.deleteRecursively() }; bump(); confirmEmpty = false }) { Text("Empty") } },
+            dismissButton = { TextButton({ confirmEmpty = false }) { Text("Cancel") } }
+        )
         if (list.isEmpty()) Text("The bin is empty", modifier = Modifier.padding(24.dp).alpha(.6f))
         LazyColumn(contentPadding = PaddingValues(12.dp, 0.dp, 12.dp, 100.dp)) {
             items(list, key = { it.path }) { f ->
