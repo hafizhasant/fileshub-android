@@ -20,6 +20,10 @@ Open in Android Studio, or run `gradle assembleDebug` with JDK 17. CI builds an 
 
 CI also checks that network code lives only in `Net.kt` and that no trackers are bundled (`scripts/audit.sh`).
 
+## Updates via Obtainium
+
+Get the latest build without going through Play Store channels by adding FilesHub to [Obtainium](https://obtainium.app/fileshub) (your app ID is `org.fileshub.app`). Obtainium checks the GitHub repo for new release tags and installs updates for you.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
