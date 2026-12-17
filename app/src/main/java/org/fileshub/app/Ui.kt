@@ -660,7 +660,7 @@ fun Browse(dir: File, canUp: Boolean, rev: Int, bump: () -> Unit, onEnter: (File
                 Icon(Icons.Rounded.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Search everywhere for “$q”")
             }
             PathBar(dir, onJump)
-            if (listN != null && list.isEmpty()) { if (local || shizukuOk()) Text("Nothing here", modifier = Modifier.padding(24.dp).alpha(.6f)) else RestrictedBox { bump() } }
+            if (listN != null && list.isEmpty()) { if (local || shizukuOk()) Text("Nothing here", modifier = Modifier.fillMaxWidth().padding(top = 160.dp, start = 24.dp, end = 24.dp).alpha(.6f), textAlign = TextAlign.Center) else RestrictedBox { bump() } }
             PullToRefreshBox(refreshing, { scope.launch { refreshing = true; bump(); delay(600); refreshing = false } }, Modifier.fillMaxSize()) {
             if (m.view == "grid" || m.view == "gallery") {
                 val gal = m.view == "gallery"
