@@ -48,7 +48,7 @@ fun rootList(dir: File): List<File>? = runCatching {
         val a = l.split("|", limit = 4)
         if (a.size < 4) null
         else RootFile(File(dir, a[3]).path, a[0].contains("directory"), a[1].toLongOrNull() ?: 0L, (a[2].toLongOrNull() ?: 0L) * 1000)
-    }?.takeIf { it.isNotEmpty() }
+    }
 }.getOrNull()
 
 // ---------- thumbnails ----------
@@ -205,7 +205,7 @@ fun shizukuExec(cmd: String): List<String>? = runCatching {
 }.getOrNull()
 
 fun runShell(cmd: String): List<String>? {
-    if (shizukuOk()) shizukuExec(cmd)?.let { if (it.isNotEmpty()) return it }
+    if (shizukuOk()) shizukuExec(cmd)?.let { return it }
     return runCatching {
         val p = ProcessBuilder("su", "-c", cmd).start()
         val lines = p.inputStream.bufferedReader().readLines()
